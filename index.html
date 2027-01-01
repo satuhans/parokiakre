@@ -325,5 +325,95 @@ setInterval(()=>{
 // Close modal with ESC
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
 </script>
+<script>
+// ===== ADMIN PAROKI =====
+// GANTI PASSWORD DI SINI
+const ADMIN_PASS = "admin123";
+const LS_KEY = "paroki_admin_v1";
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e) {}
+
+function initEditables(){
+  const els = document.querySelectorAll("h1,h2,h3,p,.badge,.logo-text b,.logo-text span");
+  els.forEach((el,i)=>{
+    if(!el.dataset.edit) el.dataset.edit = "e"+i;
+    if(saved[el.dataset.edit] !== undefined) el.innerHTML = saved[el.dataset.edit];
+  });
+}
+initEditables();
+
+// tombol Admin
+const btn = document.createElement("button");
+btn.innerText = "⚙ Admin";
+btn.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9999;background:#4B2E1A;color:#fff;border:none;padding:12px 18px;border-radius:100px;cursor:pointer;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25)";
+document.body.appendChild(btn);
+
+// bar admin
+const bar = document.createElement("div");
+bar.style.cssText = "display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:70px;z-index:9999;background:#FFFBF6;border:2px solid #8B5A2B;border-radius:16px;padding:10px;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.2)";
+bar.innerHTML = `<button onclick="toggleEdit()" style="padding:8px 14px;border-radius:100px;border:none;background:#8B5A2B;color:#fff;font-weight:700;cursor:pointer">✏️ Mode Edit</button>
+<button onclick="saveEdit()" style="padding:8px 14px;border-radius:100px;border:none;background:#4B2E1A;color:#fff;font-weight:700;cursor:pointer">💾 Simpan</button>
+<button onclick="downloadHTML()" style="padding:8px 14px;border-radius:100px;border:none;background:#2e7d32;color:#fff;font-weight:700;cursor:pointer">⬇️ Download HTML</button>
+<button onclick="resetEdit()" style="padding:8px 14px;border-radius:100px;border:none;background:#eee;cursor:pointer">Reset</button>
+<button onclick="logoutAdmin()" style="padding:8px 14px;border-radius:100px;border:none;background:#eee;cursor:pointer">Keluar</button>`;
+document.body.appendChild(bar);
+
+let editing = false;
+btn.onclick = () => {
+  const pass = prompt("Password Admin:");
+  if(pass === ADMIN_PASS){
+    bar.style.display = "flex";
+    alert("Masuk sebagai Admin. Klik Mode Edit, lalu klik teks yang mau diubah.");
+  } else if(pass !== null) alert("Password salah");
+};
+
+window.toggleEdit = function(){
+  editing = !editing;
+  document.querySelectorAll("[data-edit]").forEach(el=>{
+    el.contentEditable = editing;
+    el.style.outline = editing ? "2px dashed #8B5A2B" : "";
+    el.style.background = editing ? "rgba(210,180,140,.15)" : "";
+  });
+  alert(editing ? "Mode Edit ON. Klik teks untuk mengubah." : "Mode Edit OFF");
+};
+
+window.saveEdit = function(){
+  document.querySelectorAll("[data-edit]").forEach(el=>{ saved[el.dataset.edit] = el.innerHTML; });
+  localStorage.setItem(LS_KEY, JSON.stringify(saved));
+  alert("Tersimpan di HP ini. Jangan lupa Download HTML kalau mau dipasang ke semua HP.");
+};
+
+window.downloadHTML = function(){
+  saveEditSilent();
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll("[data-edit]").forEach(el=>{
+    el.removeAttribute("contenteditable"); el.removeAttribute("style"); el.removeAttribute("data-edit");
+  });
+  // terapkan teks terbaru ke clone
+  document.querySelectorAll("[data-edit]").forEach((el,i)=>{
+    const t = clone.querySelectorAll("h1,h2,h3,p,.badge,.logo-text b,.logo-text span")[i];
+    if(t) t.innerHTML = el.innerHTML;
+  });
+  const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download = "index.html"; a.click();
+};
+
+function saveEditSilent(){
+  document.querySelectorAll("[data-edit]").forEach(el=>{ saved[el.dataset.edit] = el.innerHTML; });
+  localStorage.setItem(LS_KEY, JSON.stringify(saved));
+}
+
+window.resetEdit = function(){
+  if(confirm("Hapus semua perubahan?")){ localStorage.removeItem(LS_KEY); location.reload(); }
+};
+window.logoutAdmin = function(){ bar.style.display="none"; toggleEditOff(); };
+function toggleEditOff(){
+  editing=false;
+  document.querySelectorAll("[data-edit]").forEach(el=>{ el.contentEditable=false; el.style.outline=""; el.style.background=""; });
+}
+</script>
 </body>
 </html>
