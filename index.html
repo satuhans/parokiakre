@@ -441,6 +441,48 @@ window.openModal=(key)=>{
 onSnapshot(collection(db,"modal"),snap=>{
   snap.docs.forEach(d=>{ modalData[d.id]={title:d.data().title,desc:d.data().desc}; });
 });
+let currentImg="";
+const modalImg=document.createElement("img");
+modalImg.style.cssText="width:100%;max-height:220px;object-fit:cover;border-radius:14px;display:none;margin-bottom:12px;background:#eee";
+document.querySelector(".modal-box").prepend(modalImg);
+
+const btnGantiFoto=document.createElement("button");
+btnGantiFoto.textContent="Ganti Foto Menu Ini";
+btnGantiFoto.style.cssText="display:none;width:100%;padding:12px;margin-top:8px;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer";
+document.querySelector(".modal-box").appendChild(btnGantiFoto);
+
+const inputFoto=document.createElement("input");
+inputFoto.type="file"; inputFoto.accept="image/*"; inputFoto.style.display="none";
+document.body.appendChild(inputFoto);
+btnGantiFoto.onclick=()=>inputFoto.click();
+
+inputFoto.onchange=()=>{
+  const f=inputFoto.files[0]; if(!f||!currentModalKey) return;
+  const img=new Image(); img.src=URL.createObjectURL(f);
+  img.onload=async()=>{
+    const c=document.createElement("canvas");
+    const s=Math.min(1,800/img.width);
+    c.width=img.width*s; c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    currentImg=c.toDataURL("image/jpeg",0.7);
+    modalImg.src=currentImg; modalImg.style.display="block";
+    await setDoc(doc(db,"modal",currentModalKey),{img:currentImg},{merge:true});
+    alert("Foto menu ini tersimpan online");
+  };
+};
+
+const prevOpen3=window.openModal;
+window.openModal=(key)=>{
+  prevOpen3(key);
+  currentImg=modalData[key]?.img||"";
+  if(currentImg){ modalImg.src=currentImg; modalImg.style.display="block"; }
+  else { modalImg.style.display="none"; }
+  btnGantiFoto.style.display=editing?"block":"none";
+};
+
+onSnapshot(collection(db,"modal"),snap=>{
+  snap.docs.forEach(d=>{ if(!modalData[d.id]) modalData[d.id]={}; modalData[d.id].img=d.data().img||modalData[d.id].img||""; });
+});
 document.getElementById("btnSaveP").onclick=async()=>{const j=document.getElementById("pJudul").value.trim();if(!j)return alert("Judul kosong");await addDoc(collection(db,"pengumuman"),{judul:j,keterangan:document.getElementById("pKet").value,baru:document.getElementById("pBaru").checked,createdAt:serverTimestamp()});alert("Pengumuman terbit online");};
 document.getElementById("btnSaveB").onclick=async()=>{const j=document.getElementById("bJudul").value.trim(),i=document.getElementById("bIsi").value.trim();if(!j||!i)return alert("Judul dan isi harus diisi");await addDoc(collection(db,"berita"),{judul:j,isi:i,gambar:document.getElementById("bGambar").value.trim(),createdAt:serverTimestamp()});alert("Berita terbit online, berita lama tetap di arsip");};
 function list(coll,boxId){onSnapshot(query(collection(db,coll),orderBy("createdAt","desc")),s=>{const box=document.getElementById(boxId);if(!box)return;box.innerHTML=s.docs.map(d=>`<div style="padding:6px 0;border-bottom:1px solid #eee">${esc(d.data().judul)} <button data-del="${d.id}" style="float:right;color:red;border:none;background:none;cursor:pointer">Hapus</button></div>`).join("");box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus?"))await deleteDoc(doc(db,coll,b.dataset.del));});});}
