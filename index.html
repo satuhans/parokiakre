@@ -5,16 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PAROKI ST.HIERONIMUS EMILIANUS JAWANG - Website Resmi | Keuskupan Ruteng</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-/* Biar isi menu bisa di-scroll */
-.modal.active{display:block;overflow-y:auto;padding:20px 12px;-webkit-overflow-scrolling:touch}
-.modal-box{margin:0 auto;max-height:none;overflow:visible}
-.dropdown{max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.menu{overflow-y:auto}
-#nikahList{max-height:420px;overflow-y:auto;padding-right:6px}
-#arsipBerita{max-height:500px;overflow-y:auto;padding-right:6px}
-.misa-content .card{max-height:70vh;overflow-y:auto}
-::-webkit-scrollbar{width:6px}
-::-webkit-scrollbar-thumb{background:#D2B48C;border-radius:100px}
   <style>
 :root{--tua:#4B2E1A;--cok:#8B5A2B;--muda:#D2B48C;--krim:#F5E9D8;--putih:#FFFBF6}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -84,6 +74,16 @@ h1,h2,h3{font-family:'Cinzel',serif}
 .foot a:hover{color:white;transform:translateX(3px)}
 .copy{max-width:1280px;margin:30px auto 0;padding-top:20px;border-top:1px solid rgba(210,180,140,0.15);text-align:center;font-size:11px;letter-spacing:1px;color:#9C7D5E}
 @media(max-width:900px){.menu{position:fixed;top:70px;right:-100%;width:82%;height:100vh;background:rgba(255,251,246,0.97);backdrop-filter:blur(20px);flex-direction:column;padding:30px 24px;transition:.4s;box-shadow:-10px 0 30px rgba(0,0,0,0.1);gap:18px;align-items:flex-start;overflow-y:auto}.menu.open{right:0}.mobile-btn{display:block}.dropdown{position:static;transform:none!important;opacity:1;pointer-events:auto;display:none;box-shadow:none;background:rgba(245,233,216,0.6);margin-top:8px;width:100%}.menu li:hover .dropdown{display:none}.menu li.open .dropdown{display:block}.hero{height:84vh}.foot{grid-template-columns:1fr 1fr}}
+/* Biar isi menu bisa di-scroll */
+.modal.active{display:block;overflow-y:auto;padding:20px 12px;-webkit-overflow-scrolling:touch}
+.modal-box{margin:0 auto;max-height:none;overflow:visible}
+.dropdown{max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.menu{overflow-y:auto}
+#nikahList{max-height:420px;overflow-y:auto;padding-right:6px}
+#arsipBerita{max-height:500px;overflow-y:auto;padding-right:6px}
+.misa-content .card{max-height:70vh;overflow-y:auto}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:#D2B48C;border-radius:100px}
 </style>
 </head>
 <body>
@@ -357,7 +357,7 @@ const tgl = x => { try{ return x?.toDate ? x.toDate().toLocaleDateString("id-ID"
 
 // 1. SEMUA MENU BISA DIEDIT ONLINE
 document.querySelectorAll("h1,h2,h3,p,.badge,.logo-text b,.logo-text span,.foot h4,.foot p").forEach((el,i)=>{
-  if(!el.closest("#berita") && !el.closest("#pengumuman")) el.dataset.konten = "k"+i;
+  if(!el.closest("#berita") && !el.closest("#pengumuman") && !el.closest("#modal")) el.dataset.konten = "k"+i;
 });
 onSnapshot(collection(db,"konten"), snap=>{
   snap.docs.forEach(d=>{
@@ -421,6 +421,27 @@ document.getElementById("btnOut").onclick=()=>signOut(auth);
 document.querySelectorAll(".tabBtn").forEach(b=>b.onclick=()=>{["konten","pengumuman","berita"].forEach(t=>document.getElementById("tab-"+t).style.display=t===b.dataset.tab?"block":"none");});
 document.getElementById("btnEditMode").onclick=()=>{editing=!editing;document.querySelectorAll("[data-konten]").forEach(el=>{el.contentEditable=editing;el.style.outline=editing?"2px dashed #8B5A2B":"";});panel.style.display=editing?"none":"flex";alert(editing?"Mode Edit ON, klik teks di website":"Mode Edit OFF");};
 document.getElementById("btnSaveKonten").onclick=async()=>{for(const el of document.querySelectorAll("[data-konten]")){await setDoc(doc(db,"konten",el.dataset.konten),{html:el.innerHTML,updatedAt:serverTimestamp()});}alert("Semua menu tersimpan online");};
+let currentModalKey=null;
+const saveModalBtn=document.createElement("button");
+saveModalBtn.textContent="Simpan Menu Ini Online";
+saveModalBtn.style.cssText="display:none;width:100%;padding:12px;margin-top:12px;border:none;border-radius:100px;background:#2e7d32;color:#fff;font-weight:700;cursor:pointer";
+document.querySelector(".modal-box").appendChild(saveModalBtn);
+saveModalBtn.onclick=async()=>{
+  if(!currentModalKey) return;
+  await setDoc(doc(db,"modal",currentModalKey),{title:document.getElementById("modalTitle").innerText,desc:document.getElementById("modalDesc").innerText});
+  modalData[currentModalKey]={title:document.getElementById("modalTitle").innerText,desc:document.getElementById("modalDesc").innerText};
+  alert("Menu ini tersimpan online");
+};
+const origOpen2=window.openModal;
+window.openModal=(key)=>{
+  currentModalKey=key; origOpen2(key);
+  document.getElementById("modalTitle").contentEditable=editing;
+  document.getElementById("modalDesc").contentEditable=editing;
+  saveModalBtn.style.display=editing?"block":"none";
+};
+onSnapshot(collection(db,"modal"),snap=>{
+  snap.docs.forEach(d=>{ modalData[d.id]={title:d.data().title,desc:d.data().desc}; });
+});
 document.getElementById("btnSaveP").onclick=async()=>{const j=document.getElementById("pJudul").value.trim();if(!j)return alert("Judul kosong");await addDoc(collection(db,"pengumuman"),{judul:j,keterangan:document.getElementById("pKet").value,baru:document.getElementById("pBaru").checked,createdAt:serverTimestamp()});alert("Pengumuman terbit online");};
 document.getElementById("btnSaveB").onclick=async()=>{const j=document.getElementById("bJudul").value.trim(),i=document.getElementById("bIsi").value.trim();if(!j||!i)return alert("Judul dan isi harus diisi");await addDoc(collection(db,"berita"),{judul:j,isi:i,gambar:document.getElementById("bGambar").value.trim(),createdAt:serverTimestamp()});alert("Berita terbit online, berita lama tetap di arsip");};
 function list(coll,boxId){onSnapshot(query(collection(db,coll),orderBy("createdAt","desc")),s=>{const box=document.getElementById(boxId);if(!box)return;box.innerHTML=s.docs.map(d=>`<div style="padding:6px 0;border-bottom:1px solid #eee">${esc(d.data().judul)} <button data-del="${d.id}" style="float:right;color:red;border:none;background:none;cursor:pointer">Hapus</button></div>`).join("");box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus?"))await deleteDoc(doc(db,coll,b.dataset.del));});});}
