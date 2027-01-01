@@ -595,7 +595,24 @@ document.getElementById("gfSimpan").onclick=()=>{
 let bacaanTglSekarang=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Makassar"});
 let harianMap={}, cacheHarian={};
 const elTgl=document.getElementById("bacaanTgl"); elTgl.value=bacaanTglSekarang;
-
+async function terjemahSatu(teks){
+  try{
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=${encodeURIComponent(teks)}`);
+    const d=await r.json();
+    return d[0].map(x=>x[0]).join('');
+  }catch(e){ return teks; }
+}
+async function terjemahHTML(html){
+  if(!html) return html;
+  const tmp=document.createElement('div'); tmp.innerHTML=html;
+  const walker=document.createTreeWalker(tmp, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(const n of nodes){
+    if(n.nodeValue.trim().length<3) continue;
+    n.nodeValue=await terjemahSatu(n.nodeValue);
+  }
+  return tmp.innerHTML;
+}
 async function ambilAPI(tglStr){
   if(cacheHarian[tglStr]) return cacheHarian[tglStr];
   let bacaan="", santo="";
@@ -614,7 +631,9 @@ async function ambilAPI(tglStr){
     if(d?.ordinaryForm?.officialReadings) bacaan+=`<div style="margin-top:10px"><a href="${d.ordinaryForm.officialReadings}" target="_blank" style="color:#1565c0;font-weight:700">Buka teks lengkap bacaan hari ini ↗</a></div>`;
     if(celeb?.name) document.getElementById("bacaanJudul").innerText=celeb.name+" • "+tglStr;
   }catch(e){}
-  cacheHarian[tglStr]={bacaan,santo};
+    bacaan=await terjemahHTML(bacaan);
+  santo=await terjemahHTML(santo);
+cacheHarian[tglStr]={bacaan,santo};
   return cacheHarian[tglStr];
 }
 async function renderHarian(){
