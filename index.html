@@ -415,5 +415,124 @@ function toggleEditOff(){
   document.querySelectorAll("[data-edit]").forEach(el=>{ el.contentEditable=false; el.style.outline=""; el.style.background=""; });
 }
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCa4VwgPszP3yQg7Q0iqFp6X23p81du7rk",
+  authDomain: "paroki-jawang.firebaseapp.com",
+  projectId: "paroki-jawang",
+  storageBucket: "paroki-jawang.firebasestorage.app",
+  messagingSenderId: "804134449670",
+  appId: "1:804134449670:web:7efa090ea86d7e13dfe6c7",
+  measurementId: "G-SE0L5Z4CBN"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+function esc(t){ return (t||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// TAMPILKAN PENGUMUMAN + BERITA SECARA ONLINE
+onSnapshot(query(collection(db,"pengumuman"), orderBy("createdAt","desc")), snap=>{
+  const box = document.getElementById("nikahList");
+  if(!box) return;
+  if(snap.empty){ box.innerHTML = `<div class="card">Belum ada pengumuman. Admin akan segera update.</div>`; return; }
+  box.innerHTML = snap.docs.map(d=>{
+    const x=d.data();
+    return `<div class="card nikah-item"><b>${esc(x.judul)}</b><br><span style="font-size:12px;color:#7A5A3E">${esc(x.keterangan)}</span> ${x.baru?`<span style="float:right;background:#D2B48C;color:#4B2E1A;padding:4px 10px;border-radius:100px;font-size:10px">Baru</span>`:""}</div>`;
+  }).join("");
+});
+
+onSnapshot(query(collection(db,"berita"), orderBy("createdAt","desc")), snap=>{
+  const grid = document.querySelector("#berita .grid");
+  if(!grid) return;
+  if(snap.empty){ grid.innerHTML = `<div class="card">Belum ada berita. Admin akan segera update.</div>`; return; }
+  grid.innerHTML = snap.docs.map(d=>{
+    const x=d.data();
+    const img = x.gambar ? `<div style="height:120px;border-radius:12px;background:url('${esc(x.gambar)}') center/cover;margin-bottom:12px"></div>` : "";
+    return `<div class="card">${img}<h3>${esc(x.judul)}</h3><p style="font-size:12px;color:#7A5A3E;margin-top:6px;white-space:pre-line">${esc(x.isi)}</p><span style="font-size:11px;color:#8B5A2B;font-weight:600">${esc(x.tanggal||"")}</span></div>`;
+  }).join("");
+});
+
+// PANEL ADMIN
+const btn=document.createElement("button");
+btn.innerText="⚙ Admin";
+btn.style.cssText="position:fixed;right:16px;bottom:16px;z-index:9999;background:#4B2E1A;color:#fff;border:none;padding:12px 18px;border-radius:100px;cursor:pointer;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25)";
+document.body.appendChild(btn);
+
+const panel=document.createElement("div");
+panel.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;align-items:center;justify-content:center;padding:16px";
+panel.innerHTML=`
+<div style="background:#FFFBF6;border-radius:20px;max-width:520px;width:100%;padding:24px;max-height:90vh;overflow:auto">
+  <h3 style="margin-bottom:12px">Admin Paroki</h3>
+  <div id="loginBox">
+    <input id="aEmail" type="email" placeholder="Email admin" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C">
+    <input id="aPass" type="password" placeholder="Password" style="width:100%;padding:12px;margin-bottom:12px;border-radius:10px;border:1px solid #D2B48C">
+    <button id="btnLogin" style="width:100%;padding:12px;border:none;border-radius:100px;background:#4B2E1A;color:#fff;font-weight:700;cursor:pointer">Login</button>
+  </div>
+  <div id="adminBox" style="display:none">
+    <p style="font-size:12px;margin-bottom:10px">Login sebagai: <b id="aUser"></b> <button id="btnOut" style="float:right">Keluar</button></p>
+    <select id="aKat" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C">
+      <option value="pengumuman">Pengumuman / Panggilan Nikah</option>
+      <option value="berita">Berita Paroki</option>
+    </select>
+    <input id="aJudul" placeholder="Judul" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C">
+    <textarea id="aIsi" rows="4" placeholder="Isi berita / keterangan pengumuman" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C"></textarea>
+    <input id="aKet" placeholder="Keterangan singkat / tanggal (untuk pengumuman)" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C">
+    <input id="aGambar" placeholder="Link foto (boleh kosong, khusus berita)" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C">
+    <label style="font-size:13px"><input type="checkbox" id="aBaru" checked> Tandai Baru</label><br><br>
+    <button id="btnSave" style="width:100%;padding:12px;border:none;border-radius:100px;background:#2e7d32;color:#fff;font-weight:700;cursor:pointer">Terbitkan Online</button>
+    <div id="listAdmin" style="margin-top:16px;font-size:13px"></div>
+  </div>
+  <button id="btnClose" style="margin-top:14px;width:100%;padding:10px;border-radius:100px;border:1px solid #D2B48C;background:#fff;cursor:pointer">Tutup</button>
+</div>`;
+document.body.appendChild(panel);
+
+btn.onclick=()=>{ panel.style.display="flex"; };
+document.getElementById("btnClose").onclick=()=>{ panel.style.display="none"; };
+
+onAuthStateChanged(auth, user=>{
+  document.getElementById("loginBox").style.display = user ? "none" : "block";
+  document.getElementById("adminBox").style.display = user ? "block" : "none";
+  if(user) document.getElementById("aUser").innerText = user.email;
+});
+
+document.getElementById("btnLogin").onclick=async()=>{
+  const e=document.getElementById("aEmail").value, p=document.getElementById("aPass").value;
+  try{ await signInWithEmailAndPassword(auth,e,p); }catch(err){ alert("Login gagal: "+err.message); }
+};
+document.getElementById("btnOut").onclick=()=>signOut(auth);
+
+document.getElementById("btnSave").onclick=async()=>{
+  const kat=document.getElementById("aKat").value;
+  const judul=document.getElementById("aJudul").value.trim();
+  const isi=document.getElementById("aIsi").value.trim();
+  if(!judul){ alert("Judul masih kosong"); return; }
+  const data = kat==="pengumuman"
+    ? { judul, keterangan: document.getElementById("aKet").value || isi, baru: document.getElementById("aBaru").checked, createdAt: serverTimestamp() }
+    : { judul, isi, tanggal: document.getElementById("aKet").value, gambar: document.getElementById("aGambar").value.trim(), createdAt: serverTimestamp() };
+  await addDoc(collection(db,kat), data);
+  alert("Berhasil terbit online");
+  document.getElementById("aJudul").value=""; document.getElementById("aIsi").value=""; document.getElementById("aKet").value=""; document.getElementById("aGambar").value="";
+};
+
+// daftar untuk hapus
+function listAdmin(){
+  const box=document.getElementById("listAdmin"); if(!box) return;
+  let html="";
+  ["pengumuman","berita"].forEach(coll=>{
+    onSnapshot(query(collection(db,coll), orderBy("createdAt","desc")), snap=>{
+      html = snap.docs.map(d=>`<div style="padding:6px 0;border-bottom:1px solid #eee">${coll}: ${esc(d.data().judul)} <button data-del="${coll}" data-id="${d.id}" style="float:right;color:red;border:none;background:none;cursor:pointer">Hapus</button></div>`).join("") + html;
+      box.innerHTML=html;
+      box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus ini?")) await deleteDoc(doc(db,b.dataset.del,b.dataset.id)); });
+    });
+  });
+}
+listAdmin();
+</script>
 </body>
 </html>
