@@ -99,6 +99,7 @@ h1,h2,h3{font-family:'Cinzel',serif}
 <li><a onclick="toggleDropdown(this)">SAKRAMEN</a><div class="dropdown"><a onclick="openModal('baptis')">💧 Pembabtisan</a><a onclick="openModal('tobat')">🕊️ Pengakuan Dosa</a><a onclick="openModal('komuni')">🍞 Komuni Pertama</a><a onclick="openModal('sakit')">❤️ Pengurapan Orang Sakit</a><a onclick="openModal('krisma')">🔥 Krisma</a><a onclick="openModal('nikah')">💍 Pernikahan</a><a onclick="openModal('imamat')">✝️ Imamat</a></div></li>
 <li><a onclick="scrollToSection('pengumuman')">PENGUMUMAN</a></li>
 <li><a onclick="scrollToSection('berita')">BERITA</a></li>
+<li><a onclick="scrollToSection('galeri')">GALERI</a></li>
 </ul>
 </div>
 </nav>
@@ -148,13 +149,13 @@ h1,h2,h3{font-family:'Cinzel',serif}
 <div class="tab" data-jenis="kbg" onclick="switchJenis('kbg')">KBG (Komunitas Basis)</div>
 </div>
 <div id="misaContainer" style="max-width:820px;margin:auto">
-<div class="misa-content active" id="pusat-harian"><div class="card" style="text-align:center"><h3>⛪ Stasi Pusat - Misa Harian</h3><p style="margin-top:12px">Senin-Sabtu: <b>05.30 WITA</b><br>Kapela Susteran: 06.00 WITA<br><br><em>Live YouTube: PAROKI ST.HIERONIMUS EMILIANUS JAWANG Official</em></p><button class="btn btn-p" style="margin-top:16px" onclick="addToCalendar('Misa Harian Pusat','05:30')">+ Tambah ke Kalender HP</button></div></div>
+<div class="misa-content active" id="pusat-harian"><div class="card" style="text-align:center"><h3>⛪ Stasi Pusat - Misa Harian</h3><p style="margin-top:12px">Senin-Jumat: <b>05.30 WITA</b><br>Kapela Susteran: 06.00 WITA<br><br><em>Live YouTube: PAROKI ST.HIERONIMUS EMILIANUS JAWANG Official</em></p><button class="btn btn-p" style="margin-top:16px" onclick="addToCalendar('Misa Harian Pusat','05:30')">+ Tambah ke Kalender HP</button></div></div>
 <div class="misa-content" id="pusat-mingguan"><div class="card" style="text-align:center;border:2px solid #8B5A2B"><h3>🌟 Stasi Pusat - Misa Mingguan</h3><p style="margin-top:12px">Minggu 08.00 WITA - Misa Umum<br>Minggu 09.30 WITA - Misa OMK<br>Minggu 17.00 WITA - Misa Keluarga<br><br><b>Kapasitas: 800 umat</b></p></div></div>
 <div class="misa-content" id="pusat-kbg"><div class="card" style="text-align:center"><h3>👥 Stasi Pusat - 32 KBG Aktif</h3><p>Jadwal: Rabu & Jumat 19.00 WITA di rumah umat. Ketua KBG hubungi sekretariat.</p></div></div>
-<div class="misa-content" id="longko-harian"><div class="card" style="text-align:center"><h3>🌿 Stasi Longko - Misa Harian</h3><p>Selasa & Jumat <b>06.00 WITA</b><br>Di Kapela St.Petrus dan Paulus Longko</p></div></div>
+<div class="misa-content" id="longko-harian"><div class="card" style="text-align:center"><h3>🌿 Stasi Longko - Misa Harian</h3><p>Senin s.d. Jumat <b>17.00 WITA</b><br>Di Kapela St.Petrus dan Paulus Longko</p></div></div>
 <div class="misa-content" id="longko-mingguan"><div class="card" style="text-align:center"><h3>🌿 Stasi Longko - Mingguan</h3><p>Minggu <b>09.00 WITA</b><br>Umat petani - 320 KK</p></div></div>
 <div class="misa-content" id="longko-kbg"><div class="card" style="text-align:center"><h3>🌿 Longko - KBG</h3><p>Rabu malam 19.30 WITA - Doa rosario bergilir</p></div></div>
-<div class="misa-content" id="toka-harian"><div class="card" style="text-align:center"><h3>🌾 Stasi Toka - Harian</h3><p>Rabu & Sabtu <b>06.00 WITA</b><br>Kapela St. Petrus Damianus Toka</p></div></div>
+<div class="misa-content" id="toka-harian"><div class="card" style="text-align:center"><h3>🌾 Stasi Toka - Harian</h3><p>Senin s.d. Jumat <b>06.00 WITA</b><br>Kapela St. Petrus Damianus Toka</p></div></div>
 <div class="misa-content" id="toka-mingguan"><div class="card" style="text-align:center"><h3>🌾 Stasi Toka - Mingguan</h3><p>Minggu <b>07.00 WITA</b><br>Tradisi budaya Manggarai kuat</p></div></div>
 <div class="misa-content" id="toka-kbg"><div class="card" style="text-align:center"><h3>🌾 Toka - KBG</h3><p>Jumat sore 16.00 WITA - Katekese keluarga</p></div></div>
 </div>
@@ -182,7 +183,10 @@ h1,h2,h3{font-family:'Cinzel',serif}
 <div class="card nikah-item"><b>Petrus Toka + Yohana L. Toka</b><br><span style="font-size:12px;color:#7A5A3E">Pengumuman III - Stasi Toka - Nikah 27 Okt 2026</span></div>
 </div>
 </section>
-
+<section class="section" id="galeri">
+<div class="head"><span>BAGIAN 06 • GALERI</span><h2>Galeri, Buku dan File</h2><p>Foto, buku elektronik, buku nyanyian, dan lagu paroki.</p></div>
+<div id="galeriGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px"></div>
+</section>
 <section class="section" id="berita">
 <div class="head"><span>BAGIAN 06 • BERITA</span><h2>Berita Paroki Terbaru</h2></div>
 <div class="grid">
@@ -356,7 +360,7 @@ const tgl = x => { try{ return x?.toDate ? x.toDate().toLocaleDateString("id-ID"
 
 // 1. SEMUA MENU BISA DIEDIT ONLINE
 document.querySelectorAll("h1,h2,h3,p,.badge,.logo-text b,.logo-text span,.foot h4,.foot p").forEach((el,i)=>{
-  if(!el.closest("#berita") && !el.closest("#pengumuman") && !el.closest("#modal")) el.dataset.konten = "k"+i;
+  if(!el.closest("#berita") && !el.closest("#pengumuman") && !el.closest("#modal") && !el.closest("#galeri")) el.dataset.konten = "k"+i;
 });
 onSnapshot(collection(db,"konten"), snap=>{
   snap.docs.forEach(d=>{
@@ -427,7 +431,7 @@ saveModalBtn.style.cssText="display:none;width:100%;padding:12px;margin-top:12px
 document.querySelector(".modal-box").appendChild(saveModalBtn);
 saveModalBtn.onclick=async()=>{
   if(!currentModalKey) return;
-  await setDoc(doc(db,"modal",currentModalKey),{title:document.getElementById("modalTitle").innerText,desc:document.getElementById("modalDesc").innerText});
+  await setDoc(doc(db,"modal",currentModalKey),{title:document.getElementById("modalTitle").innerText,desc:document.getElementById("modalDesc").innerText},{merge:true});
   modalData[currentModalKey]={title:document.getElementById("modalTitle").innerText,desc:document.getElementById("modalDesc").innerText};
   alert("Menu ini tersimpan online");
 };
@@ -487,6 +491,73 @@ document.getElementById("btnSaveP").onclick=async()=>{const j=document.getElemen
 document.getElementById("btnSaveB").onclick=async()=>{const j=document.getElementById("bJudul").value.trim(),i=document.getElementById("bIsi").value.trim();if(!j||!i)return alert("Judul dan isi harus diisi");await addDoc(collection(db,"berita"),{judul:j,isi:i,gambar:document.getElementById("bGambar").value.trim(),createdAt:serverTimestamp()});alert("Berita terbit online, berita lama tetap di arsip");};
 function list(coll,boxId){onSnapshot(query(collection(db,coll),orderBy("createdAt","desc")),s=>{const box=document.getElementById(boxId);if(!box)return;box.innerHTML=s.docs.map(d=>`<div style="padding:6px 0;border-bottom:1px solid #eee">${esc(d.data().judul)} <button data-del="${d.id}" style="float:right;color:red;border:none;background:none;cursor:pointer">Hapus</button></div>`).join("");box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus?"))await deleteDoc(doc(db,coll,b.dataset.del));});});}
 list("pengumuman","listP"); list("berita","listB");
+const galeriSection=document.getElementById("galeri");
+const btnTambahFile=document.createElement("button");
+btnTambahFile.textContent="Tambah Buku / File";
+btnTambahFile.style.cssText="display:none;padding:12px 18px;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer;margin:16px auto 0";
+galeriSection.appendChild(btnTambahFile);
+
+const galeriForm=document.createElement("div");
+galeriForm.style.cssText="display:none;background:#fff;border:2px solid #1565c0;border-radius:16px;padding:16px;margin-top:14px;max-width:640px;margin-left:auto;margin-right:auto";
+galeriForm.innerHTML=`<b>Tambah File ke Galeri</b><br><br>
+<input id="gfJudul" placeholder="Judul, contoh: Buku Nyanyian Anak" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin-bottom:10px">
+<select id="gfJenis" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin-bottom:10px">
+<option>Buku Elektronik</option><option>Buku Nyanyian</option><option>Foto</option><option>Lagu</option><option>Dokumen Lainnya</option>
+</select>
+<input id="gfFile" type="file" accept="image/*,.pdf,.mp3,.mp4" style="width:100%;margin-bottom:10px">
+<input id="gfLink" placeholder="Atau tempel link Google Drive kalau PDF besar" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin-bottom:10px">
+<button id="gfSimpan" style="width:100%;padding:12px;border:none;border-radius:100px;background:#2e7d32;color:#fff;font-weight:700;cursor:pointer">Simpan ke Galeri</button>`;
+galeriSection.appendChild(galeriForm);
+btnTambahFile.onclick=()=>{ galeriForm.style.display=galeriForm.style.display==="none"?"block":"none"; };
+
+let galeriData=[];
+function renderGaleriFile(){
+  btnTambahFile.style.display=editing?"block":"none";
+  const grid=document.getElementById("galeriGrid"); grid.innerHTML="";
+  galeriData.forEach(item=>{
+    const card=document.createElement("div");
+    card.style.cssText="background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:center";
+    let atas="";
+    if(item.fileData && item.fileData.startsWith("data:image")) atas=`<img src="${item.fileData}" style="width:100%;height:110px;object-fit:cover;border-radius:10px">`;
+    else if(item.jenis==="Buku Nyanyian") atas=`<div style="font-size:44px">🎵</div>`;
+    else if(item.jenis==="Lagu") atas=`<div style="font-size:44px">🎧</div>`;
+    else if(item.jenis==="Foto") atas=`<div style="font-size:44px">🖼️</div>`;
+    else atas=`<div style="font-size:44px">📕</div>`;
+    card.innerHTML=`${atas}<div style="font-weight:700;margin:10px 0 4px">${esc(item.title||"")}</div><div style="font-size:12px;color:#777">${esc(item.jenis||"")}</div>`;
+    const buka=document.createElement("a");
+    buka.textContent="Buka / Download"; buka.href=item.link||item.fileData||"#"; buka.target="_blank";
+    buka.style.cssText="display:block;margin-top:10px;padding:10px;border-radius:100px;background:#1565c0;color:#fff;text-decoration:none;font-weight:700;font-size:13px";
+    card.appendChild(buka);
+    if(editing){
+      const hapus=document.createElement("button");
+      hapus.textContent="Hapus";
+      hapus.style.cssText="width:100%;margin-top:8px;padding:10px;border:none;border-radius:100px;background:#c62828;color:#fff;font-weight:700;cursor:pointer";
+      hapus.onclick=async()=>{ if(confirm("Hapus file ini?")) await deleteDoc(doc(db,"galeriFile",item.id)); };
+      card.appendChild(hapus);
+    }
+    grid.appendChild(card);
+  });
+}
+document.getElementById("btnEditMode").addEventListener("click",()=>setTimeout(renderGaleriFile,50));
+onSnapshot(collection(db,"galeriFile"),snap=>{
+  galeriData=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderGaleriFile();
+});
+document.getElementById("gfSimpan").onclick=()=>{
+  const judul=document.getElementById("gfJudul").value.trim();
+  const jenis=document.getElementById("gfJenis").value;
+  const link=document.getElementById("gfLink").value.trim();
+  const file=document.getElementById("gfFile").files[0];
+  if(!judul) return alert("Isi judul dulu");
+  if(!file && !link) return alert("Pilih file atau tempel link dulu");
+  if(file && file.size>900000) return alert("File terlalu besar, upload ke Google Drive lalu tempel linknya");
+  const simpan=async(fileData)=>{
+    await addDoc(collection(db,"galeriFile"),{title:judul,jenis:jenis,fileData:fileData||"",link:link||""});
+    alert("Tersimpan di Galeri"); galeriForm.style.display="none";
+  };
+  if(file){ const r=new FileReader(); r.onload=()=>simpan(r.result); r.readAsDataURL(file); }
+  else simpan("");
+};
 </script>
 </body>
 </html>
