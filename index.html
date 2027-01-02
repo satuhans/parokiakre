@@ -1123,7 +1123,8 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
 </script>
-  let installSiap=null;
+  <script>
+let installSiap=null;
 const btnPasang=document.createElement("button");
 btnPasang.className="btn btn-g";
 btnPasang.textContent="📲 Install Aplikasi di HP";
@@ -1143,5 +1144,6 @@ window.addEventListener("beforeinstallprompt",e=>{
 window.addEventListener("appinstalled",()=>{ btnPasang.style.display="none"; });
 const hc=document.querySelector(".hero-content");
 if(hc) hc.appendChild(btnPasang);
+</script>
 </body>
 </html>
