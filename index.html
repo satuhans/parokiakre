@@ -1017,6 +1017,52 @@ btnLapAdmin.onclick=()=>{
   };
 };
 document.body.appendChild(btnLapAdmin);
+  try{
+  btnLapAdmin.style.display="none";
+  function sudahLoginAdmin(){
+    try{ if(typeof editing!=="undefined" && editing) return true; }catch(e){}
+    const panel=document.getElementById("adminPanel")||document.querySelector('[id*="admin" i]');
+    if(panel && panel.getClientRects().length && getComputedStyle(panel).display!=="none") return true;
+    const tabAdmin=document.getElementById("tab-berita");
+    if(tabAdmin && tabAdmin.getClientRects().length && getComputedStyle(tabAdmin).display!=="none") return true;
+    for(const s of [localStorage,sessionStorage]){
+      for(let i=0;i<s.length;i++){
+        const k=s.key(i);
+        if(/admin|login/i.test(k) && /true|1|yes/i.test(s.getItem(k)||"")) return true;
+      }
+    }
+    return false;
+  }
+  setInterval(()=>{
+    btnLapAdmin.style.display=sudahLoginAdmin()?"block":"none";
+  },500);
+  btnLapAdmin.onclick=()=>{
+    const lap=document.createElement("div");
+    lap.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    lap.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center"><h3 style="margin:0 0 8px">Laporan Admin</h3><p style="font-size:13px;color:#666;margin:0 0 16px">Pilih bentuk laporan yang mau diunduh</p><button id="lapWord" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer">Download Word</button><button id="lapPdf" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#c62828;color:#fff;font-weight:700;cursor:pointer">Download PDF</button><button id="lapClose" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#eee;color:#333;font-weight:700;cursor:pointer">Tutup</button></div>`;
+    document.body.appendChild(lap);
+    lap.querySelector("#lapClose").onclick=()=>lap.remove();
+    lap.querySelector("#lapWord").onclick=()=>{
+      const isi=isiLaporan();
+      const blob=new Blob(["\ufeff"+isi.html],{type:"application/msword"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="Laporan-Paroki-Jawang.doc";
+      a.click();
+      lap.remove();
+    };
+    lap.querySelector("#lapPdf").onclick=()=>{
+      const isi=isiLaporan();
+      const w=window.open("","_blank");
+      if(!w) return alert("Popup diblokir HP. Izinkan popup, atau pakai Download Word saja.");
+      w.document.write(isi.html);
+      w.document.close();
+      w.focus();
+      setTimeout(()=>w.print(),800);
+      lap.remove();
+    };
+  };
+}catch(e){}
 </script>
 </body>
 </html>
