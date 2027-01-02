@@ -792,6 +792,47 @@ inputPastor.onchange=()=>{
     alert("Foto pastor tersimpan online");
   };
 };
+  const kegiatanBox=document.createElement("div");
+kegiatanBox.style.cssText="margin-top:12px;border-top:1px solid rgba(139,90,43,0.18);padding-top:10px;font-size:13px;line-height:1.6;color:#5A3E28";
+document.querySelector(".kotakKanan").appendChild(kegiatanBox);
+const jadwalMisa=[
+  {stasi:"Pusat",nama:"Misa Harian",hari:[1,2,3,4,5],jam:"05.30",menit:330,durasi:60},
+  {stasi:"Pusat",nama:"Misa Minggu",hari:[0],jam:"08.00",menit:480,durasi:90},
+  {stasi:"Longko",nama:"Misa Harian",hari:[1,2,3,4,5],jam:"17.30",menit:1050,durasi:60},
+  {stasi:"Longko",nama:"Misa Minggu",hari:[0],jam:"09.00",menit:540,durasi:90},
+  {stasi:"Toka",nama:"Misa Harian",hari:[1,2,3,4,5],jam:"06.00",menit:360,durasi:60},
+  {stasi:"Toka",nama:"Misa Minggu",hari:[0],jam:"07.00",menit:420,durasi:90}
+];
+const namaHari=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+function updateKegiatan(){
+  const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Makassar"}));
+  const hari=now.getDay(), menit=now.getHours()*60+now.getMinutes();
+  const sedang=jadwalMisa.filter(j=>j.hari.includes(hari) && menit>=j.menit && menit<j.menit+j.durasi);
+  if(sedang.length){
+    kegiatanBox.innerHTML=`<b style="color:#c62828">🔴 Sedang Berlangsung</b>`+sedang.map(j=>`<br>${j.nama} di Stasi ${j.stasi}<br>Pukul ${j.jam} WITA`).join("");
+    return;
+  }
+  let best=null, bestDiff=1e9, bestHari=hari;
+  for(let offset=0;offset<8;offset++){
+    const h=(hari+offset)%7;
+    jadwalMisa.forEach(j=>{
+      if(!j.hari.includes(h)) return;
+      const diff=offset*1440+j.menit-menit;
+      if(diff>0 && diff<bestDiff){ bestDiff=diff; best=j; bestHari=h; }
+    });
+  }
+  if(best){
+    const jam=Math.floor(bestDiff/60), sisa=bestDiff%60;
+    const hitung=jam>0?`${jam} jam ${sisa} menit lagi`:`${sisa} menit lagi`;
+    kegiatanBox.innerHTML=`<b>🕐 Berikutnya</b><br>${best.nama} di Stasi ${best.stasi}<br>${namaHari[bestHari]} Pukul ${best.jam} WITA<br><span style="color:#8B5A2B;font-weight:600">Mulai ${hitung}</span>`;
+  }
+}
+updateKegiatan();
+setInterval(updateKegiatan,30000);
+  const wmPengembang=document.createElement("div");
+wmPengembang.textContent="Pengembang aplikasi: Hans Satu";
+wmPengembang.style.cssText="margin-top:6px;font-size:11px;letter-spacing:1px;color:#9C7D5E;text-align:center";
+document.querySelector(".copy").appendChild(wmPengembang);
 </script>
 </body>
 </html>
