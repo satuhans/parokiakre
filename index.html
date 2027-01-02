@@ -925,6 +925,10 @@ onSnapshot(query(collection(db,"galeriKategori"),orderBy("createdAt","desc")),sn
   renderKat();
 });
 setInterval(renderKat,1200);
+  const judulDepan=document.querySelector(".hero-content h1");
+if(judulDepan){
+  judulDepan.innerHTML=`Berziarah Bersama dalam <em style="color:#8B5A2B">Pengharapan</em>:<br>Beriman, Bersaudara, dan Misioner`;
+}
 </script>
 </body>
 </html>
