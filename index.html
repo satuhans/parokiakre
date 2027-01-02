@@ -881,6 +881,50 @@ onSnapshot(doc(db,"pengaturan","pastor"),d=>{
   if(x.foto){ const f=document.getElementById("fotoPastorDepan"); f.src=x.foto; f.style.display="block"; }
   if(x.nama){ document.getElementById("namaPastorDepan").innerText=x.nama; }
 });
+  const kategoriGaleri=["Pewartaan","Pengudusan","Persekutuan","Diakonia","Pelayanan dan Manajemen Pastoral"];
+const slugKat=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const wrapKat=document.createElement("div");
+document.getElementById("galeri").appendChild(wrapKat);
+kategoriGaleri.forEach(kat=>{
+  const box=document.createElement("div");
+  box.style.cssText="margin-top:30px";
+  box.innerHTML=`<h3 style="font-size:18px;letter-spacing:1px">${kat.toUpperCase()}</h3><div class="gridKat" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px"></div><button class="btnFotoKategori" style="display:none;width:100%;padding:12px;margin-top:12px;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer">📷 Tambah Foto ke ${kat}</button><input type="file" accept="image/*" multiple style="display:none">`;
+  wrapKat.appendChild(box);
+  const inp=box.querySelector("input"), btn=box.querySelector("button");
+  btn.onclick=()=>inp.click();
+  inp.onchange=async()=>{
+    const files=[...inp.files]; if(!files.length) return;
+    for(const f of files){
+      await new Promise(res=>{
+        const im=new Image(); im.src=URL.createObjectURL(f);
+        im.onload=async()=>{
+          const c=document.createElement("canvas");
+          const s=Math.min(1,900/im.width);
+          c.width=im.width*s; c.height=im.height*s;
+          c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+          await addDoc(collection(db,"galeriKategori"),{kategori:kat,foto:c.toDataURL("image/jpeg",0.7),createdAt:serverTimestamp()});
+          res();
+        };
+      });
+    }
+    inp.value=""; alert(files.length+" foto tersimpan di "+kat);
+  };
+});
+let dataKat={};
+function renderKat(){
+  document.querySelectorAll(".btnFotoKategori").forEach(b=>b.style.display=editing?"block":"none");
+  kategoriGaleri.forEach(kat=>{
+    const grid=wrapKat.children[kategoriGaleri.indexOf(kat)].querySelector(".gridKat");
+    const items=dataKat[kat]||[];
+    grid.innerHTML=items.length?items.map(x=>`<div style="background:#fff;border-radius:14px;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:center"><img src="${esc(x.foto)}" onclick="document.getElementById('modalTitle').innerText='${kat}';document.getElementById('modalDesc').innerText='${kat}';document.getElementById('modal').classList.add('active')" style="width:100%;height:130px;object-fit:cover;border-radius:10px;cursor:pointer">${editing?`<button data-hapuskat="${x.id}" style="width:100%;margin-top:8px;padding:8px;border:none;border-radius:100px;background:#c62828;color:#fff;font-weight:700;cursor:pointer">Hapus</button>`:""}</div>`).join(""):`<p style="font-size:13px;color:#7A5A3E">Belum ada foto</p>`;
+  });
+  wrapKat.querySelectorAll("[data-hapuskat]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus foto ini?")) await deleteDoc(doc(db,"galeriKategori",b.dataset.hapuskat)); });
+}
+onSnapshot(query(collection(db,"galeriKategori"),orderBy("createdAt","desc")),snap=>{
+  dataKat={}; snap.docs.forEach(d=>{ const x={id:d.id,...d.data()}; (dataKat[x.kategori]=dataKat[x.kategori]||[]).push(x); });
+  renderKat();
+});
+setInterval(renderKat,1200);
 </script>
 </body>
 </html>
