@@ -929,6 +929,36 @@ setInterval(renderKat,1200);
 if(judulDepan){
   judulDepan.innerHTML=`Berziarah Bersama dalam <em style="color:#8B5A2B">Pengharapan</em>:<br>Beriman, Bersaudara, dan Misioner`;
 }
+  kategoriGaleri.forEach((kat,idx)=>{
+  const box=wrapKat.children[idx]; if(!box) return;
+  const btn=box.querySelector(".btnFotoKategori");
+  const inpFile=box.querySelector("input[type=file]");
+  if(!inpFile) return;
+  let ketInput=box.querySelector(".ketKat");
+  if(!ketInput){
+    ketInput=document.createElement("input");
+    ketInput.type="text"; ketInput.className="ketKat";
+    ketInput.placeholder="Keterangan foto ini";
+    ketInput.style.cssText="width:100%;padding:12px;margin-top:12px;border:1px solid #D2B48C;border-radius:12px;font-size:13px;box-sizing:border-box";
+    if(btn) btn.before(ketInput);
+  }
+  if(btn) btn.textContent="📷 Tambah 1 Foto ke "+kat;
+  inpFile.removeAttribute("multiple");
+  inpFile.onchange=async()=>{
+    const f=inpFile.files[0]; if(!f) return;
+    const ket=ketInput.value.trim();
+    const im=new Image(); im.src=URL.createObjectURL(f);
+    im.onload=async()=>{
+      const c=document.createElement("canvas");
+      const s=Math.min(1,900/im.width);
+      c.width=im.width*s; c.height=im.height*s;
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      await addDoc(collection(db,"galeriKategori"),{kategori:kat,foto:c.toDataURL("image/jpeg",0.7),keterangan:ket,createdAt:serverTimestamp()});
+      inpFile.value=""; ketInput.value="";
+      alert("1 foto tersimpan di "+kat);
+    };
+  };
+});
 </script>
 </body>
 </html>
