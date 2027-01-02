@@ -959,6 +959,64 @@ if(judulDepan){
     };
   };
 });
+  const LAPORAN_PIN="ganti123";
+document.querySelectorAll("button").forEach(b=>{
+  if(b.textContent.includes("Buat Laporan")) b.remove();
+});
+function isiLaporan(){
+  const tgl=x=>x&&x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleDateString("id-ID"):"-";
+  let teks=`LAPORAN PAROKI ST.HIERONIMUS EMILIANUS JAWANG\nTanggal: ${new Date().toLocaleString("id-ID")}\n\nBERITA (${laporanBerita.length}):\n`;
+  teks+=laporanBerita.map((x,i)=>`${i+1}. ${x.judul} (${tgl(x)})`).join("\n")||"-";
+  teks+=`\n\nPENGUMUMAN (${laporanPengumuman.length}):\n`;
+  teks+=laporanPengumuman.map((x,i)=>`${i+1}. ${x.judul} (${tgl(x)})`).join("\n")||"-";
+  teks+=`\n\nGALERI:\n`;
+  kategoriGaleri.forEach(kat=>{
+    const items=dataKat[kat]||[];
+    teks+=`\n${kat.toUpperCase()} (${items.length} foto):\n`;
+    teks+=items.map((x,i)=>`${i+1}. ${x.keterangan||"-"}`).join("\n")||"-";
+    teks+="\n";
+  });
+  let html=`<html><head><meta charset="utf-8"><title>Laporan Paroki</title><style>body{font-family:Arial;margin:24px;color:#222}h1{font-size:20px}h2{font-size:16px;margin-top:28px}.foto{margin:14px 0;page-break-inside:avoid}.foto img{max-width:480px;width:100%;border-radius:8px}li{margin:6px 0}</style></head><body><h1>LAPORAN PAROKI ST.HIERONIMUS EMILIANUS JAWANG</h1><p>Tanggal: ${new Date().toLocaleString("id-ID")}</p><h2>BERITA (${laporanBerita.length})</h2><ol>${laporanBerita.map(x=>`<li>${esc(x.judul)} (${tgl(x)})</li>`).join("")||"<li>-</li>"}</ol><h2>PENGUMUMAN (${laporanPengumuman.length})</h2><ol>${laporanPengumuman.map(x=>`<li>${esc(x.judul)} (${tgl(x)})</li>`).join("")||"<li>-</li>"}</ol>`;
+  kategoriGaleri.forEach(kat=>{
+    const items=dataKat[kat]||[];
+    html+=`<h2>${kat.toUpperCase()} (${items.length} foto)</h2>`;
+    html+=items.map(x=>`<div class="foto"><img src="${x.foto}"><p>${esc(x.keterangan||"")}</p></div>`).join("")||"<p>-</p>";
+  });
+  html+=`</body></html>`;
+  return {teks,html};
+}
+const btnLapAdmin=document.createElement("button");
+btnLapAdmin.textContent="🔒 Laporan Admin";
+btnLapAdmin.style.cssText="position:fixed;right:16px;bottom:16px;z-index:9998;padding:12px 18px;border:none;border-radius:100px;background:#4B2E1A;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+btnLapAdmin.onclick=()=>{
+  const pin=prompt("Masukkan kata sandi admin laporan:");
+  if(pin!==LAPORAN_PIN) return alert("Kata sandi salah");
+  const lap=document.createElement("div");
+  lap.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+  lap.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center"><h3 style="margin:0 0 8px">Laporan Admin</h3><p style="font-size:13px;color:#666;margin:0 0 16px">Pilih bentuk laporan yang mau diunduh</p><button id="lapWord" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer">Download Word</button><button id="lapPdf" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#c62828;color:#fff;font-weight:700;cursor:pointer">Download PDF</button><button id="lapClose" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#eee;color:#333;font-weight:700;cursor:pointer">Tutup</button></div>`;
+  document.body.appendChild(lap);
+  lap.querySelector("#lapClose").onclick=()=>lap.remove();
+  lap.querySelector("#lapWord").onclick=()=>{
+    const isi=isiLaporan();
+    const blob=new Blob(["\ufeff"+isi.html],{type:"application/msword"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="Laporan-Paroki-Jawang.doc";
+    a.click();
+    lap.remove();
+  };
+  lap.querySelector("#lapPdf").onclick=()=>{
+    const isi=isiLaporan();
+    const w=window.open("","_blank");
+    if(!w) return alert("Popup diblokir HP. Izinkan popup, atau pakai Download Word saja.");
+    w.document.write(isi.html);
+    w.document.close();
+    w.focus();
+    setTimeout(()=>w.print(),800);
+    lap.remove();
+  };
+};
+document.body.appendChild(btnLapAdmin);
 </script>
 </body>
 </html>
