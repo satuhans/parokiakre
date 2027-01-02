@@ -92,7 +92,7 @@ h1,h2,h3{font-family:'Cinzel',serif}
 
 <nav class="navbar" id="navbar">
 <div class="nav-container">
-<div class="logo" onclick="scrollToTop()"><div class="logo-icon">†</div><div class="logo-text"><b>ST.HIERONIMUS EMILIANUS JAWANG</b><span>PAROKI JAWANG• KEVIKEPAN BORONG KEUSKUPAN RUTENG</span></div></div>
+<div class="logo" onclick="scrollToTop()"><img src="icon-192.png" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><div class="logo-text"><b>ST.HIERONIMUS EMILIANUS JAWANG</b><span>PAROKI JAWANG• KEVIKEPAN BORONG KEUSKUPAN RUTENG</span></div></div>
 <div class="mobile-btn" id="mobileBtn">☰</div>
 <ul class="menu" id="menu">
 <li class="active"><a onclick="scrollToSection('beranda')">BERANDA</a></li>
@@ -1123,5 +1123,25 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
 </script>
+  let installSiap=null;
+const btnPasang=document.createElement("button");
+btnPasang.className="btn btn-g";
+btnPasang.textContent="📲 Install Aplikasi di HP";
+btnPasang.style.cssText="margin-top:14px;display:none";
+btnPasang.onclick=async()=>{
+  if(!installSiap) return alert("Buka website ini di Chrome, lalu tap menu titik tiga > Install app");
+  installSiap.prompt();
+  const h=await installSiap.userChoice;
+  if(h.outcome==="accepted") btnPasang.style.display="none";
+  installSiap=null;
+};
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  installSiap=e;
+  btnPasang.style.display="inline-flex";
+});
+window.addEventListener("appinstalled",()=>{ btnPasang.style.display="none"; });
+const hc=document.querySelector(".hero-content");
+if(hc) hc.appendChild(btnPasang);
 </body>
 </html>
