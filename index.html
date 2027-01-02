@@ -717,6 +717,18 @@ setInterval(()=>{
   if(!nama || nama.length<4 || nama.toLowerCase().includes("tidak ada")) return;
   if(nama!==namaSantoTerakhir){ namaSantoTerakhir=nama; cariFotoSanto(nama); }
 },2000);
+  const jadwalBaru={
+'pusat-harian':`<div class="card" style="text-align:center"><h3>⛪ Stasi Pusat - Misa Harian</h3><p style="margin-top:12px">Senin s.d. Jumat<br><b>Pukul 05.30 WITA</b></p><button class="btn btn-p" style="margin-top:16px" onclick="addToCalendar('Misa Harian Pusat','05:30')">+ Tambah ke Kalender HP</button></div>`,
+'pusat-mingguan':`<div class="card" style="text-align:center;border:2px solid #8B5A2B"><h3>🌟 Stasi Pusat - Misa Mingguan</h3><p style="margin-top:12px">Minggu<br><b>Pukul 08.00 WITA</b></p></div>`,
+'pusat-kbg':`<div class="card" style="text-align:center"><h3>👥 Stasi Pusat - KBG</h3><p style="margin-top:12px">Setiap Pesta Pelindung KBG dan saat ada permintaan umat</p></div>`,
+'longko-harian':`<div class="card" style="text-align:center"><h3>🌿 Stasi Longko - Misa Harian</h3><p style="margin-top:12px">Senin s.d. Jumat<br><b>Pukul 17.30 WITA</b></p></div>`,
+'longko-mingguan':`<div class="card" style="text-align:center"><h3>🌿 Stasi Longko - Misa Mingguan</h3><p style="margin-top:12px">Minggu<br><b>Pukul 09.00 WITA</b></p></div>`,
+'longko-kbg':`<div class="card" style="text-align:center"><h3>🌿 Stasi Longko - KBG</h3><p style="margin-top:12px">Setiap Pesta Pelindung KBG dan saat ada permintaan umat</p></div>`,
+'toka-harian':`<div class="card" style="text-align:center"><h3>🌾 Stasi Toka - Misa Harian</h3><p style="margin-top:12px">Senin s.d. Jumat<br><b>Pukul 06.00 WITA</b></p></div>`,
+'toka-mingguan':`<div class="card" style="text-align:center"><h3>🌾 Stasi Toka - Misa Mingguan</h3><p style="margin-top:12px">Minggu<br><b>Pukul 07.00 WITA</b></p></div>`,
+'toka-kbg':`<div class="card" style="text-align:center"><h3>🌾 Stasi Toka - KBG</h3><p style="margin-top:12px">Setiap Pesta Pelindung KBG dan saat ada permintaan umat</p></div>`
+};
+Object.entries(jadwalBaru).forEach(([id,html])=>{const el=document.getElementById(id); if(el) el.innerHTML=html;});
 </script>
 </body>
 </html>
