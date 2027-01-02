@@ -833,6 +833,54 @@ setInterval(updateKegiatan,30000);
 wmPengembang.textContent="Pengembang aplikasi: Hans Satu";
 wmPengembang.style.cssText="margin-top:6px;font-size:11px;letter-spacing:1px;color:#9C7D5E;text-align:center";
 document.querySelector(".copy").appendChild(wmPengembang);
+  let fotoBeritaData="", fotoPengumumanData="";
+function tambahUploadFoto(sebelumId,label,setData){
+  const box=document.createElement("div");
+  box.style.cssText="margin:8px 0";
+  box.innerHTML=`<button style="width:100%;padding:12px;border:none;border-radius:100px;background:#8B5A2B;color:#fff;font-weight:700;cursor:pointer">${label}</button><img style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px"><input type="file" accept="image/*" style="display:none">`;
+  document.getElementById(sebelumId).before(box);
+  const btn=box.querySelector("button"), img=box.querySelector("img"), inp=box.querySelector("input");
+  btn.onclick=()=>inp.click();
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const im=new Image(); im.src=URL.createObjectURL(f);
+    im.onload=()=>{
+      const c=document.createElement("canvas");
+      const s=Math.min(1,900/im.width);
+      c.width=im.width*s; c.height=im.height*s;
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      const data=c.toDataURL("image/jpeg",0.7);
+      setData(data); img.src=data; img.style.display="block";
+    };
+  };
+}
+tambahUploadFoto("btnSaveB","📷 Tambah Foto Berita dari Galeri",d=>fotoBeritaData=d);
+tambahUploadFoto("btnSaveP","📷 Tambah Foto Pengumuman (boleh kosong)",d=>fotoPengumumanData=d);
+document.getElementById("btnSaveB").onclick=async()=>{
+  const j=document.getElementById("bJudul").value.trim(), i=document.getElementById("bIsi").value.trim();
+  if(!j||!i) return alert("Judul dan isi harus diisi");
+  await addDoc(collection(db,"berita"),{judul:j,isi:i,gambar:fotoBeritaData||document.getElementById("bGambar").value.trim(),createdAt:serverTimestamp()});
+  fotoBeritaData=""; alert("Berita terbit online, berita lama tetap di arsip");
+};
+document.getElementById("btnSaveP").onclick=async()=>{
+  const j=document.getElementById("pJudul").value.trim();
+  if(!j) return alert("Judul kosong");
+  await addDoc(collection(db,"pengumuman"),{judul:j,keterangan:document.getElementById("pKet").value,baru:document.getElementById("pBaru").checked,foto:fotoPengumumanData,createdAt:serverTimestamp()});
+  fotoPengumumanData=""; alert("Pengumuman terbit online");
+};
+onSnapshot(query(collection(db,"pengumuman"),orderBy("createdAt","desc")),snap=>{
+  const box=document.getElementById("nikahList"); if(!box) return;
+  box.innerHTML=snap.empty?`<div class="card">Belum ada pengumuman.</div>`:snap.docs.map(d=>{const x=d.data();return `<div class="card nikah-item">${x.foto?`<img src="${esc(x.foto)}" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}<b>${esc(x.judul)}</b><br><span style="font-size:12px;color:#7A5A3E">${esc(x.keterangan)}</span>${x.baru?`<span style="float:right;background:#D2B48C;color:#4B2E1A;padding:4px 10px;border-radius:100px;font-size:10px">Baru</span>`:""}</div>`;}).join("");
+});
+  const pastorDepan=document.createElement("div");
+pastorDepan.style.cssText="margin-top:12px;border-top:1px solid rgba(139,90,43,0.18);padding-top:12px;text-align:center";
+pastorDepan.innerHTML=`<div style="font-size:10px;letter-spacing:2px;color:#8B5A2B;margin-bottom:8px">PASTOR PRA PAROKI</div><img id="fotoPastorDepan" style="width:90px;height:90px;object-fit:cover;border-radius:50%;border:3px solid #D2B48C;display:none;margin:0 auto 8px;background:#eee"><div id="namaPastorDepan" style="font-weight:700;font-size:13px">RP. Yovenaris Akoit, CRS</div>`;
+document.querySelector(".kotakKiri").appendChild(pastorDepan);
+onSnapshot(doc(db,"pengaturan","pastor"),d=>{
+  const x=d.data()||{};
+  if(x.foto){ const f=document.getElementById("fotoPastorDepan"); f.src=x.foto; f.style.display="block"; }
+  if(x.nama){ document.getElementById("namaPastorDepan").innerText=x.nama; }
+});
 </script>
 </body>
 </html>
