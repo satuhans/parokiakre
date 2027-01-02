@@ -729,6 +729,69 @@ setInterval(()=>{
 'toka-kbg':`<div class="card" style="text-align:center"><h3>🌾 Stasi Toka - KBG</h3><p style="margin-top:12px">Setiap Pesta Pelindung KBG dan saat ada permintaan umat</p></div>`
 };
 Object.entries(jadwalBaru).forEach(([id,html])=>{const el=document.getElementById(id); if(el) el.innerHTML=html;});
+  const heroFoto=document.createElement("img");
+heroFoto.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;pointer-events:none";
+document.querySelector(".hero").prepend(heroFoto);
+onSnapshot(doc(db,"pengaturan","hero"),d=>{
+  const u=d.data()?.foto;
+  if(u){ heroFoto.src=u; }
+});
+const btnHero=document.createElement("button");
+btnHero.textContent="Ganti Foto Gereja Depan";
+btnHero.style.cssText="width:100%;padding:12px;margin-top:10px;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer";
+document.getElementById("adminBox").appendChild(btnHero);
+const inputHero=document.createElement("input");
+inputHero.type="file"; inputHero.accept="image/*"; inputHero.style.display="none";
+document.body.appendChild(inputHero);
+btnHero.onclick=()=>inputHero.click();
+inputHero.onchange=()=>{
+  const f=inputHero.files[0]; if(!f) return;
+  const img=new Image(); img.src=URL.createObjectURL(f);
+  img.onload=async()=>{
+    const c=document.createElement("canvas");
+    const s=Math.min(1,1200/img.width);
+    c.width=img.width*s; c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const data=c.toDataURL("image/jpeg",0.7);
+    await setDoc(doc(db,"pengaturan","hero"),{foto:data},{merge:true});
+    alert("Foto gereja depan tersimpan online");
+  };
+};
+  const pastorBox=document.createElement("div");
+pastorBox.style.cssText="max-width:820px;margin:18px auto 0;background:rgba(255,255,255,0.7);backdrop-filter:blur(16px);border:1px solid rgba(210,180,140,0.35);border-radius:20px;padding:22px;text-align:center;box-shadow:0 8px 30px rgba(75,46,26,0.06)";
+pastorBox.innerHTML=`<div style="font-size:10px;letter-spacing:3px;color:#8B5A2B;margin-bottom:12px">PASTOR PRA PAROKI</div><img id="fotoPastor" style="width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #D2B48C;display:none;margin:0 auto 12px;background:#eee"><h3 id="namaPastor">RP. Yovenaris Akoit, CRS</h3><p style="font-size:13px;color:#7A5A3E;margin-top:6px">Pastor Pra Paroki St. Hieronimus Emilianus Jawang</p>`;
+document.getElementById("bacaan").appendChild(pastorBox);
+onSnapshot(doc(db,"pengaturan","pastor"),d=>{
+  const x=d.data()||{};
+  if(x.foto){ const f=document.getElementById("fotoPastor"); f.src=x.foto; f.style.display="block"; }
+  if(x.nama){ document.getElementById("namaPastor").innerText=x.nama; }
+});
+const pastorAdmin=document.createElement("div");
+pastorAdmin.style.cssText="margin-top:12px;border-top:1px solid #eee;padding-top:12px";
+pastorAdmin.innerHTML=`<input id="namaPastorInput" placeholder="Nama Pastor, contoh: RP. Yovenaris Akoit, CRS" style="width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #D2B48C"><button id="btnNamaPastor" style="width:100%;padding:12px;border:none;border-radius:100px;background:#2e7d32;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px">Simpan Nama Pastor</button><button id="btnFotoPastor" style="width:100%;padding:12px;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer">Ganti Foto Pastor</button>`;
+document.getElementById("adminBox").appendChild(pastorAdmin);
+document.getElementById("btnNamaPastor").onclick=async()=>{
+  const nama=document.getElementById("namaPastorInput").value.trim();
+  if(!nama) return alert("Isi nama pastor dulu");
+  await setDoc(doc(db,"pengaturan","pastor"),{nama:nama},{merge:true});
+  alert("Nama pastor tersimpan online");
+};
+const inputPastor=document.createElement("input");
+inputPastor.type="file"; inputPastor.accept="image/*"; inputPastor.style.display="none";
+document.body.appendChild(inputPastor);
+document.getElementById("btnFotoPastor").onclick=()=>inputPastor.click();
+inputPastor.onchange=()=>{
+  const f=inputPastor.files[0]; if(!f) return;
+  const img=new Image(); img.src=URL.createObjectURL(f);
+  img.onload=async()=>{
+    const c=document.createElement("canvas");
+    const s=Math.min(1,600/img.width);
+    c.width=img.width*s; c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    await setDoc(doc(db,"pengaturan","pastor"),{foto:c.toDataURL("image/jpeg",0.7)},{merge:true});
+    alert("Foto pastor tersimpan online");
+  };
+};
 </script>
 </body>
 </html>
