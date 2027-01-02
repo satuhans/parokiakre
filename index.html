@@ -1063,6 +1063,57 @@ document.body.appendChild(btnLapAdmin);
     };
   };
 }catch(e){}
+  try{
+  let btnLap=(typeof btnLapAdmin!=="undefined")?btnLapAdmin:null;
+  if(!btnLap){
+    btnLap=document.createElement("button");
+    btnLap.textContent="🔒 Laporan Admin";
+    btnLap.style.cssText="position:fixed;right:16px;bottom:16px;z-index:9998;padding:12px 18px;border:none;border-radius:100px;background:#4B2E1A;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+    document.body.appendChild(btnLap);
+  }
+  function adminAktif(){
+    try{ if(typeof editing!=="undefined"&&editing) return true; }catch(e){}
+    const kelihatan=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
+    if(kelihatan(document.getElementById("adminPanel"))) return true;
+    if(kelihatan(document.querySelector('[id*="admin"]'))) return true;
+    const tab=document.getElementById("tab-berita");
+    if(tab&&tab.getClientRects().length){
+      let el=tab,ok=true;
+      while(el&&el!==document.body){ if(getComputedStyle(el).display==="none"){ok=false;break;} el=el.parentElement; }
+      if(ok) return true;
+    }
+    const be=document.getElementById("btnEditMode");
+    if(be&&kelihatan(be)&&/ON/i.test(be.textContent)) return true;
+    for(const s of [localStorage,sessionStorage]){
+      for(let i=0;i<s.length;i++){ const k=s.key(i); if(/admin|login|edit/i.test(k)&&/true|1|yes|on/i.test(s.getItem(k)||"")) return true; }
+    }
+    return false;
+  }
+  btnLap.onclick=()=>{
+    const lap=document.createElement("div");
+    lap.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    lap.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center"><h3 style="margin:0 0 8px">Laporan Admin</h3><p style="font-size:13px;color:#666;margin:0 0 16px">Pilih bentuk laporan yang mau diunduh</p><button id="lapWord" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#1565c0;color:#fff;font-weight:700;cursor:pointer">Download Word</button><button id="lapPdf" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#c62828;color:#fff;font-weight:700;cursor:pointer">Download PDF</button><button id="lapClose" style="width:100%;padding:13px;margin:6px 0;border:none;border-radius:100px;background:#eee;color:#333;font-weight:700;cursor:pointer">Tutup</button></div>`;
+    document.body.appendChild(lap);
+    lap.querySelector("#lapClose").onclick=()=>lap.remove();
+    lap.querySelector("#lapWord").onclick=()=>{
+      const isi=isiLaporan();
+      const blob=new Blob(["\ufeff"+isi.html],{type:"application/msword"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="Laporan-Paroki-Jawang.doc";
+      a.click(); lap.remove();
+    };
+    lap.querySelector("#lapPdf").onclick=()=>{
+      const isi=isiLaporan();
+      const w=window.open("","_blank");
+      if(!w) return alert("Popup diblokir HP. Izinkan popup, atau pakai Download Word saja.");
+      w.document.write(isi.html); w.document.close(); w.focus();
+      setTimeout(()=>w.print(),800); lap.remove();
+    };
+  };
+  btnLap.style.display="none";
+  setInterval(()=>{ btnLap.style.display=adminAktif()?"block":"none"; },400);
+}catch(e){ alert("Menu laporan error: "+e.message); }
 </script>
 </body>
 </html>
